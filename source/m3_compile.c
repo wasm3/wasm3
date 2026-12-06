@@ -862,6 +862,11 @@ M3Result Push (IM3Compilation o, m3type_t i_type, u16 i_slot)
     if (i_type == c_m3Type_f32 || i_type == c_m3Type_f64) {
         return m3Err_unknownOpcode;
     }
+#elif !d_m3HasF64
+    if (i_type == c_m3Type_f64) {
+        return ErrorCompile(m3Err_f64Disabled, o, "in function '%s'",
+                            o->function ? m3_GetFunctionName(o->function) : "");
+    }
 #endif
 
     if (M3_UNLIKELY(o->stackIndex >= d_m3MaxFunctionStackHeight)) {
@@ -4976,7 +4981,7 @@ _   (PushBlockResults(o));
         m3type_t type = GetFuncTypeParamType(i_blockType, i);
 
         u16 slot = GetSlotForStackIndex(o, paramIndex + i);
-        Push(o, type, slot);
+_       (Push(o, type, slot));
 
         if (slot >= o->slotFirstDynamicIndex && slot != c_slotUnused) {
 _           (MarkSlotsAllocatedByType(o, slot, type));

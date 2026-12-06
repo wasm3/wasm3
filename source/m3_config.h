@@ -159,6 +159,13 @@
 #  define d_m3HasFloat                         1       // implement floating point ops
 #endif
 
+// With d_m3HasF64 0, code that uses f64 is refused when it is compiled, and the
+// floating point register (_fp0) is an f32. For hosts without f64 hardware, where
+// every f32 op would otherwise convert to and from f64 in software.
+#ifndef d_m3HasF64
+#  define d_m3HasF64                           d_m3HasFloat    // implement f64 ops
+#endif
+
 // The deterministic profile: the same module fed the same input produces the same
 // run, wherever and whenever it is run.
 //
