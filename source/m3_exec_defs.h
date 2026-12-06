@@ -30,7 +30,12 @@ d_m3BeginExternC
 #define d_m3ExpClearRegisters(...)  d_m3BaseClearRegisters; __VA_ARGS__
 
 #if d_m3HasFloat
-#  define d_m3OpSig                 d_m3ExpOpSig            (f64 _fp0)
+#  if d_m3HasF64
+typedef f64 m3fpreg_t;
+#  else
+typedef f32 m3fpreg_t;
+#  endif
+#  define d_m3OpSig                 d_m3ExpOpSig            (m3fpreg_t _fp0)
 #  define d_m3OpArgs                d_m3ExpOpArgs           (_fp0)
 #  define d_m3OpAllArgs             d_m3ExpOpAllArgs        (_fp0)
 #  define d_m3OpDefaultArgs         d_m3ExpOpDefaultArgs    (0.)
