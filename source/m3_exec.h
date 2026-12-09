@@ -2029,9 +2029,16 @@ d_m3Op(TryTable)
     // the body can have grown linear memory out from under us
     _mem = memory->mallocated;
 
-    // control is leaving this frame for good, so this try is done either way
+    // control is leaving this frame for good, so this try is done either way.
+    // Lower the count only while this region's record still stands: once
+    // op_PopHandlers has taken it off, the count is no longer ours, and
+    // setting it back to depth - 1 would bring the record of an enclosing,
+    // already retired try_table back to life, so that its handler would catch
+    // a throw from long after its region ended.
     bool isInnermost = (runtime->tryDepth == depth);
-    runtime->tryDepth = depth - 1;
+    if (runtime->tryDepth >= depth) {
+        runtime->tryDepth = depth - 1;
+    }
 
 #  if d_m3HasStackSwitching
     if (M3_UNLIKELY(r == m3Err_continuationSuspended)) {
@@ -2546,8 +2553,11 @@ m3ret_t ReplayFrames (IM3Continuation i_cont, i32 i_depth, M3MemoryHeader* _mem)
         r = ReplayFrames(i_cont, i_depth - 1, _mem);
         _mem = frame.memory->mallocated;
 
+        // as in op_TryTable: only a record that still stands comes off
         bool isInnermost = (runtime->tryDepth == depth);
-        runtime->tryDepth = depth - 1;
+        if (runtime->tryDepth >= depth) {
+            runtime->tryDepth = depth - 1;
+        }
 
         if (M3_UNLIKELY(r == m3Err_continuationSuspended)) {
             frame.try_.handlersLive = isInnermost;

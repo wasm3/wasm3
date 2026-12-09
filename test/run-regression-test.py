@@ -374,6 +374,13 @@ tests = [
     "args":           ["--func", "to_test"],
     "expect_trap":    "uncaught exception",
   }, {
+    # the throw passes the native frame of the inner region first; that frame
+    # must not make the outer region, which also ended, the innermost again
+    "name":           "throw after two nested try regions ended",
+    "module":         "./regression/exceptions-stale-nested-try.wat",
+    "args":           ["--func", "to_test"],
+    "expect_trap":    "uncaught exception",
+  }, {
     # stack switching comes with typed references unless a build asks otherwise,
     # and the banner names only the latter
     "name":           "throw after a resume's on clause left a try region",
